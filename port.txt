@@ -1,0 +1,24 @@
+from pox.core import core
+import pox.openflow.libopenflow_01 as of
+
+log = core.getLogger()
+
+def _handle_PortStatus(event):
+    port = event.ofp.desc.port_no
+    reason = event.ofp.reason
+
+    if reason == of.OFPPR_ADD:
+        log.info("Port %s ADDED", port)
+
+    elif reason == of.OFPPR_DELETE:
+        log.info("Port %s DELETED", port)
+
+    elif reason == of.OFPPR_MODIFY:
+        if event.ofp.desc.state & of.OFPPS_LINK_DOWN:
+            log.info("Port %s DOWN ❌", port)
+        else:
+            log.info("Port %s UP ✅", port)
+
+def launch():
+    core.openflow.addListenerByName("PortStatus", _handle_PortStatus)
+    log.info("Port Monitoring Tool Started 🚀")
